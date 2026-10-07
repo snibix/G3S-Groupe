@@ -158,7 +158,7 @@ export default function ExpertisesPage() {
                 <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold uppercase text-navy leading-tight">Sécurité Privée</h2>
               </div>
               <div className="flex flex-col items-center gap-1 shrink-0 pb-1">
-                <img src="/logo/protection.jpeg" alt="G3S Sécurité" className="h-10 sm:h-16 w-auto max-w-[110px] sm:max-w-[180px] object-contain mix-blend-multiply" />
+                <img src="/logo/protection.png" alt="G3S Sécurité" className="h-10 sm:h-16 w-auto max-w-[110px] sm:max-w-[180px] object-contain mix-blend-multiply" />
               </div>
             </div>
             <p className="font-sans text-lg text-muted mb-4">
