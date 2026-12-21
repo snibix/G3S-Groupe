@@ -97,7 +97,7 @@ export default function Footer() {
                 </div>
                 <div className="flex flex-col items-center md:items-start">
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-mist/50 mb-0.5">Email</span>
-                  <a href="mailto:contact@g3s-protection.fr" className="text-sm text-mist hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky rounded inline-block">contact@g3s-securite.fr</a>
+                  <a href="mailto:contact@g3s-securite.fr" className="text-sm text-mist hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky rounded inline-block">contact@g3s-securite.fr</a>
                   <a href="mailto:contact@g3s-protection.fr" className="text-sm text-mist hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky rounded inline-block">contact@g3s-protection.fr</a>
                 </div>
               </li>
