@@ -9,6 +9,11 @@
   --color-mist: #F4F7FB;
   --color-line: #DCE4F0;
   --color-muted: #55657F;
+  /* Orange « brassard » : accent de signalisation, à utiliser avec parcimonie */
+  --color-signal: #E8641E;
+  /* Variante foncée pour les fonds de boutons (contraste AA avec texte blanc) */
+  --color-signal-deep: #C24E12;
+  --color-night: #16213A;
 
   --font-display: "Barlow Condensed", sans-serif;
   --font-sans: "Barlow", sans-serif;
@@ -65,6 +70,7 @@
     background-color: var(--color-mist);
     color: var(--color-navy);
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    /* clip plutôt que hidden : ne crée pas de conteneur de défilement et préserve position: sticky */
+    overflow-x: clip;
   }
 }

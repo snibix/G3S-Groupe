@@ -3,7 +3,12 @@
 import { useState } from 'react';
 import { Button } from '@/components/Button';
 
-export default function ContactCTA() {
+interface ContactCTAProps {
+  label?: string;
+  className?: string;
+}
+
+export default function ContactCTA({ label = 'Contactez-nous', className }: ContactCTAProps = {}) {
   const [isOpen, setIsOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -18,8 +23,8 @@ export default function ContactCTA() {
 
   return (
     <>
-      <Button variant="primary" onClick={() => setIsOpen(true)}>
-        Contactez-nous
+      <Button variant="primary" className={className} onClick={() => setIsOpen(true)}>
+        {label}
       </Button>
 
       {isOpen && (
