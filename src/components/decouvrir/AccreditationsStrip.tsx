@@ -1,5 +1,5 @@
 import { ACCREDITATIONS } from '@/lib/decouvrir-content';
-import { CONTAINER } from './styles';
+import { CONTAINER } from '@/components/shared/styles';
 
 export function AccreditationsStrip() {
   return (

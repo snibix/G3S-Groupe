@@ -1,6 +1,6 @@
 import { MapPin } from 'lucide-react';
 import { DEPARTMENTS, HEADQUARTERS } from '@/lib/decouvrir-content';
-import { CONTAINER } from './styles';
+import { CONTAINER } from '@/components/shared/styles';
 
 const encodedQuery = encodeURIComponent(HEADQUARTERS.mapsQuery);
 const MAP_EMBED_URL = `https://maps.google.com/maps?q=${encodedQuery}&z=14&output=embed`;

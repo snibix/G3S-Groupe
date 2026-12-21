@@ -164,8 +164,3 @@ export const DEPARTMENTS: readonly Department[] = [
   { code: '67', name: 'Bas-Rhin' },
   { code: '68', name: 'Haut-Rhin' },
 ];
-
-export const PHONE = {
-  display: '06 85 64 12 67',
-  href: 'tel:+33685641267',
-} as const;

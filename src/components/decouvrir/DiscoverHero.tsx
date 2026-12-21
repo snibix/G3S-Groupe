@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import ContactCTA from '@/components/ContactCTA';
 import { KEY_FACTS } from '@/lib/decouvrir-content';
-import { CONTAINER, GHOST_DARK_BUTTON, SIGNAL_BUTTON } from './styles';
+import { CONTAINER, GHOST_DARK_BUTTON, SIGNAL_BUTTON } from '@/components/shared/styles';
 
 export function DiscoverHero() {
   return (

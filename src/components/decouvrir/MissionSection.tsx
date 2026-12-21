@@ -1,5 +1,5 @@
 import { COMPANY_VALUES, MISSION_STATEMENT, VISION_STATEMENT } from '@/lib/decouvrir-content';
-import { CONTAINER } from './styles';
+import { CONTAINER } from '@/components/shared/styles';
 
 export function MissionSection() {
   return (

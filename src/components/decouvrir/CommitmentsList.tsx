@@ -1,6 +1,6 @@
 import { Cpu, Lock, Radio, Scale, ShieldCheck, Users, type LucideIcon } from 'lucide-react';
 import { COMMITMENTS, type CommitmentIcon } from '@/lib/decouvrir-content';
-import { CONTAINER } from './styles';
+import { CONTAINER } from '@/components/shared/styles';
 
 const ICONS: Record<CommitmentIcon, LucideIcon> = {
   agents: ShieldCheck,

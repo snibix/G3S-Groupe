@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { LOGBOOK_ENTRIES, type LogbookEntry } from '@/lib/decouvrir-content';
 import { cn } from '@/lib/utils';
-import { CONTAINER } from './styles';
+import { CONTAINER } from '@/components/shared/styles';
 import { useActiveIndex } from './useActiveIndex';
 
 const TOTAL = LOGBOOK_ENTRIES.length;
