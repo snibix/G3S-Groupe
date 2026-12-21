@@ -1,32 +1,33 @@
-'use client';
+import type { Metadata } from 'next';
+import { getNewsDigest } from '@/lib/news/get-news';
+import { NewsHero } from '@/components/actualites/NewsHero';
+import { AlertsBanner } from '@/components/actualites/AlertsBanner';
+import { NewsFeed } from '@/components/actualites/NewsFeed';
+import { DigitalPoleNote } from '@/components/actualites/DigitalPoleNote';
+import { ClosingCTA } from '@/components/shared/ClosingCTA';
 
-import { Section } from '@/components/Section';
-import { Button } from '@/components/Button';
-import { NewsSection } from '@/components/NewsSection';
+// Page régénérée au plus une fois par heure (même durée que NEWS_REVALIDATE_SECONDS)
+export const revalidate = 3600;
 
-export default function ActualitesPage() {
+export const metadata: Metadata = {
+  title: 'Veille cybersécurité | G3S Groupe',
+  description:
+    "Alertes du CERT-FR et actualité des menaces informatiques, mises à jour chaque heure : la veille cybersécurité de G3S Groupe.",
+};
+
+export default async function ActualitesPage() {
+  const digest = await getNewsDigest();
+
   return (
     <main>
-
-      {/* Hero */}
-      <section className="bg-navy pt-40 pb-20 text-center relative z-0">
-
-        <div className="mx-auto max-w-[800px] px-6">
-          <span className="inline-block rounded-full bg-brand/20 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-sky mb-4">Actualités</span>
-          <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold uppercase text-white mb-6">Restez informé</h1>
-          <p className="font-sans text-lg text-mist/80 leading-relaxed">
-            Suivez les dernières nouvelles de la cybersécurité, les menaces en temps réel et les alertes certifiées.
-          </p>
-        </div>
-      </section>
-
-      {/* Veille Cybersécurité (Dynamique depuis l'API RSS) */}
-      <Section variant="default" className="pt-24 pb-24">
-        <div className="mx-auto max-w-[1200px]">
-          <NewsSection />
-        </div>
-      </Section>
-
+      <NewsHero updatedAtLabel={digest.updatedAtLabel} />
+      <AlertsBanner alerts={digest.alerts} />
+      <NewsFeed days={digest.days} counts={digest.counts} failedSources={digest.failedSources} total={digest.total} />
+      <DigitalPoleNote />
+      <ClosingCTA
+        title="Faites le point sur votre sécurité"
+        body="Sites, personnes ou systèmes d'information : nous auditons gratuitement votre dispositif et vous proposons des mesures adaptées."
+      />
     </main>
   );
 }
