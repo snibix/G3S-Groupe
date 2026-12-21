@@ -4,6 +4,7 @@ import ContactCTA from '@/components/ContactCTA';
 import { Section } from '@/components/Section';
 import { Card } from '@/components/Card';
 import { FadeIn, StaggerContainer, StaggerItem } from '@/components/Animations';
+import SecurityScrollytelling from '@/components/scrollytelling/SecurityScrollytelling';
 
 export default function ExpertisesPage() {
   return (
@@ -56,6 +57,11 @@ export default function ExpertisesPage() {
           </FadeIn>
         </div>
       </section>
+
+      {/* ══════════════════════════════════════════
+          3D SCROLLYTELLING — L'Architecture de Défense
+      ══════════════════════════════════════════ */}
+      <SecurityScrollytelling />
 
       {/* ══════════════════════════════════════════
           01 — Sécurité Électronique
