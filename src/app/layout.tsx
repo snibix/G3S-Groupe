@@ -19,7 +19,7 @@ const barlowCondensed = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "G3S Sécurité | Votre Partenaire en Protection et Gardiennage",
+  title: "G3S Groupe | Votre Partenaire en Protection et Gardiennage",
   description: "Découvrez G3S, expert en sécurité, gardiennage et protection rapprochée. Des solutions sur mesure pour les entreprises et les particuliers.",
 };
 

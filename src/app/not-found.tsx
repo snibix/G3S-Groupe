@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { CONTAINER, GHOST_DARK_BUTTON, SIGNAL_BUTTON } from '@/components/shared/styles';
 
 export const metadata: Metadata = {
-  title: 'Page introuvable | G3S',
+  title: 'Page introuvable | G3S Groupe',
   description: "La page demandée n'existe pas ou a été déplacée.",
 };
 
