@@ -1,4 +1,14 @@
 // Données des 4 chapitres du plan-séquence 3D (ordre = ordre du scroll)
+import type { Range } from './progress.ts';
+
+export type CalloutId = 'optics' | 'infrared' | 'ai';
+
+// Étiquettes de la vue éclatée : argument commercial + pièce du modèle à laquelle elles sont reliées
+export const CALLOUTS: readonly { id: CalloutId; label: string; part: string }[] = [
+  { id: 'optics', label: 'Optique 4K', part: 'lentille' },
+  { id: 'infrared', label: 'Vision nocturne infrarouge', part: 'led_ir' },
+  { id: 'ai', label: 'Analyse IA embarquée', part: 'corps' },
+];
 export type ChapterId = 'electronique' | 'privee' | 'cpo' | 'formation';
 
 export interface Chapter {
@@ -10,8 +20,12 @@ export interface Chapter {
   accent: string;
   badge?: string;
   href: string;
+  // Plage de progression pendant laquelle le chapitre est affiché
+  range: Range;
   // Progression (0 → 1) où le chapitre est cadré au mieux par la caméra
   focus: number;
+  // Points forts lus par les lecteurs d'écran (à l'écran : étiquettes de la vue éclatée)
+  features?: readonly string[];
 }
 
 export const CHAPTERS: readonly Chapter[] = [
@@ -22,8 +36,10 @@ export const CHAPTERS: readonly Chapter[] = [
     headline: 'Rien ne lui échappe.',
     body: 'Caméras Ajax 4K, analyse IA et télésurveillance 24/7.',
     accent: '#38bdf8',
-    href: '#electronique',
+    href: '/expertises#electronique',
+    range: [0, 0.48],
     focus: 0,
+    features: CALLOUTS.map((c) => c.label),
   },
   {
     id: 'privee',
@@ -32,8 +48,9 @@ export const CHAPTERS: readonly Chapter[] = [
     headline: 'Une présence qui dissuade.',
     body: "Agents qualifiés, contrôle d'accès et rondes de prévention.",
     accent: '#60a5fa',
-    href: '#privee',
-    focus: 0.36,
+    href: '/expertises#privee',
+    range: [0.555, 0.68],
+    focus: 0.615,
   },
   {
     id: 'cpo',
@@ -43,8 +60,9 @@ export const CHAPTERS: readonly Chapter[] = [
     body: 'Escorte VIP et bodyguards formés aux standards internationaux.',
     accent: '#cbd5e1',
     badge: 'Prochainement',
-    href: '#cpo',
-    focus: 0.6,
+    href: '/expertises#cpo',
+    range: [0.73, 0.86],
+    focus: 0.795,
   },
   {
     id: 'formation',
@@ -54,7 +72,9 @@ export const CHAPTERS: readonly Chapter[] = [
     body: 'CQP APS, MAC, SST : formations certifiantes CNAPS.',
     accent: '#fbbf24',
     badge: 'Prochainement',
-    href: '#formation',
-    focus: 1,
+    href: '/expertises#formation',
+    range: [0.88, 1],
+    // Juste avant la fin : la séquence reste épinglée à l'arrivée
+    focus: 0.97,
   },
 ];

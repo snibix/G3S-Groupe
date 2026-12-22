@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 
 export default function Footer() {
@@ -9,9 +10,11 @@ export default function Footer() {
           <div className="flex flex-col gap-6 items-center text-center md:items-start md:text-left">
             <div className="flex items-center justify-center md:justify-start">
               <Link href="/" className="flex items-center gap-3 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-sky">
-                <img
+                <Image
                   src="/logo/g3s-groupe.jpg"
                   alt="G3S Groupe Logo"
+                  width={162}
+                  height={60}
                   className="h-15 w-auto rounded-md shadow-sm"
                 />
 
@@ -43,7 +46,6 @@ export default function Footer() {
               <li><Link href="/expertises#privee" className="text-sm text-mist/80 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded">Sécurité Privée</Link></li>
               <li><Link href="/expertises#cpo" className="text-sm text-mist/80 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded">Protection Rapprochée</Link></li>
               <li><Link href="/expertises#formation" className="text-sm text-mist/80 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded">Formation</Link></li>
-              <li><Link href="/expertises#numerique" className="text-sm text-mist/80 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded">Solutions Numériques</Link></li>
             </ul>
           </div>
 
@@ -76,7 +78,7 @@ export default function Footer() {
                     <span className="text-[10px] font-semibold uppercase tracking-wider text-mist/50 mb-1 border-b border-mist/20 pb-0.5">Sécurité Privée</span>
                     <div className="flex flex-col items-center md:items-start gap-2 mt-1">
                       <div className="flex flex-col items-center md:items-start">
-                        <span className="text-[10px] font-medium tracking-wider text-mist/40 mb-0.5">Directrice d'exploitation</span>
+                        <span className="text-[10px] font-medium tracking-wider text-mist/40 mb-0.5">Directrice d&apos;exploitation</span>
                         <a href="tel:0685641267" className="flex items-center gap-1.5 text-sm text-mist hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky rounded inline-block">
                           06 85 64 12 67
                         </a>
@@ -121,7 +123,7 @@ export default function Footer() {
           <div className="flex flex-col md:flex-row items-center gap-2">
             <span>Site fait par</span>
             <a href="https://jd-web-studio.fr" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky rounded">
-              <img src="/logo/jdw.jpg" alt="JD Web Studio" className="h-5 w-auto rounded-sm object-contain" />
+              <Image src="/logo/jdw.jpg" alt="JD Web Studio" width={30} height={20} className="h-5 w-auto rounded-sm object-contain" />
               <span className="font-semibold text-white/80">JD-Web-Studio</span>
             </a>
           </div>

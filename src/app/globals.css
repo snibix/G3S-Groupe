@@ -74,6 +74,23 @@
     overflow-x: clip;
   }
 }
+/* Entrée de chaque page (template.tsx). Remplissage « backwards » : aucune transformation ne reste
+   appliquée après l'animation, les éléments fixes ou épinglés gardent l'écran pour référence */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+}
+
+@utility animate-page-enter {
+  animation: page-enter 0.5s ease-out backwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 /* Entrée unique du hero d'accueil ; le délai se règle avec --rise-delay */
 @keyframes rise {
   from {

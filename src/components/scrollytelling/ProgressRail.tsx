@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { CHAPTERS } from './chapters';
-import { clamp01 } from './progress';
+import { rangeFill } from './progress';
 
 interface ProgressRailProps {
   progress: number;
@@ -9,15 +9,13 @@ interface ProgressRailProps {
 
 // Barre de progression fine : un segment par chapitre, cliquable
 export function ProgressRail({ progress, onSelect }: ProgressRailProps) {
-  const count = CHAPTERS.length;
-
   return (
     <nav
       aria-label="Chapitres de la visite 3D"
       className="absolute z-20 flex gap-2 max-md:inset-x-6 max-md:top-6 md:right-8 md:top-1/2 md:-translate-y-1/2 md:flex-col"
     >
       {CHAPTERS.map((chapter, index) => {
-        const fill = clamp01(progress * count - index);
+        const fill = rangeFill(progress, chapter.range);
         return (
           <button
             key={chapter.id}

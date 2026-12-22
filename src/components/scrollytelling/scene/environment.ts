@@ -1,90 +1,113 @@
+// Sol, lumières jour/nuit, éclairage studio de la caméra et projecteur infrarouge
 import * as THREE from 'three';
-import type { SceneMaterials } from './materials';
+import { AGENT_POS, CAMERA_AIM, computeAnchors } from './layout.ts';
 
-export const BACKGROUND_COLOR = 0x0b1222;
+// Couleurs du ciel : crépuscule bleu-nuit → nuit noire
+const DUSK_COLOR = new THREE.Color(0x1a2a4a);
+const NIGHT_COLOR = new THREE.Color(0x05080f);
+// Fond du hero : noir légèrement bleuté, la caméra seule est éclairée
+const HERO_COLOR = new THREE.Color(0x0b1222);
 
-// Sol, trottoir, route, arbres maquette et lampadaires
-export function buildEnvironment(mats: SceneMaterials): THREE.Group {
-  const env = new THREE.Group();
+const HEMI_INTENSITY = 1.1;
+const KEY_INTENSITY = 2.6;
+const RIM_INTENSITY = 0.8;
+const STUDIO_INTENSITY = 40;
+const IR_INTENSITY = 60;
+// Part de lumière restante en pleine nuit
+const NIGHT_FLOOR = 0.3;
+// Applique chaude au-dessus de l'entrée (éclaire l'agent posté)
+const ENTRANCE_INTENSITY = 10;
 
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), mats.ground);
-  ground.rotation.x = -Math.PI / 2;
-  env.add(ground);
-
-  // Trottoir devant le bâtiment
-  const sidewalk = new THREE.Mesh(new THREE.BoxGeometry(18, 0.06, 1.2), mats.sidewalk);
-  sidewalk.position.set(0, 0.03, 2.6);
-  env.add(sidewalk);
-
-  // Marquage au sol de la route (tirets)
-  const dashGeo = new THREE.BoxGeometry(0.8, 0.01, 0.08);
-  for (let x = -12; x <= 12; x += 1.6) {
-    const dash = new THREE.Mesh(dashGeo, mats.clayGrey);
-    dash.position.set(x, 0.005, 5.6);
-    env.add(dash);
-  }
-
-  // Arbres de maquette : sphère blanche sur tronc fin
-  const trunkGeo = new THREE.CylinderGeometry(0.04, 0.05, 0.9, 8);
-  const crownGeo = new THREE.IcosahedronGeometry(0.55, 1);
-  const treeSpots: [number, number][] = [
-    [-5.2, -1],
-    [-6.4, 1.6],
-    [5.4, -1.4],
-    [6.8, 0.8],
-    [-8, -3],
-    [8.5, -2.5],
-  ];
-  for (const [x, z] of treeSpots) {
-    const trunk = new THREE.Mesh(trunkGeo, mats.clayGrey);
-    trunk.position.set(x, 0.45, z);
-    const crown = new THREE.Mesh(crownGeo, mats.clay);
-    crown.position.set(x, 1.25, z);
-    env.add(trunk, crown);
-  }
-
-  // Lampadaires avec lumière chaude
-  const postGeo = new THREE.CylinderGeometry(0.035, 0.035, 2.6, 8);
-  const headGeo = new THREE.BoxGeometry(0.3, 0.05, 0.12);
-  for (const x of [-6, 6]) {
-    const post = new THREE.Mesh(postGeo, mats.graphite);
-    post.position.set(x, 1.3, 3.3);
-    const head = new THREE.Mesh(headGeo, mats.windowLit);
-    head.position.set(x, 2.6, 3.3);
-    const light = new THREE.PointLight(0xffd9a0, 6, 7, 2);
-    light.position.set(x, 2.5, 3.3);
-    env.add(post, head, light);
-  }
-
-  return env;
+export interface Environment {
+  group: THREE.Group;
+  background: THREE.Color;
+  fog: THREE.Fog;
+  // night : 0 crépuscule → 1 nuit noire ; worldReveal : 0 monde invisible → 1 monde éclairé
+  setLighting(night: number, worldReveal: number): void;
+  // Projecteur infrarouge (invisible à l'œil, il éclaire la vue de la caméra)
+  setIrIlluminator(on: boolean): void;
+  dispose(): void;
 }
 
-// Éclairage nocturne : ciel froid, lune directionnelle qui porte les ombres
-export function buildLights(isMobile: boolean): THREE.Group {
-  const lights = new THREE.Group();
+export function createEnvironment(): Environment {
+  const group = new THREE.Group();
+  const anchors = computeAnchors();
 
-  lights.add(new THREE.HemisphereLight(0xbfd4ff, 0x0b1222, 0.9));
+  // Grand sol sombre au-delà de la parcelle du bâtiment
+  const groundGeometry = new THREE.PlaneGeometry(200, 200);
+  const groundMaterial = new THREE.MeshStandardMaterial({ color: 0x1b2230, roughness: 0.95 });
+  const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.05;
+  ground.receiveShadow = true;
+  group.add(ground);
 
-  const moon = new THREE.DirectionalLight(0xdbe7ff, 1.6);
-  moon.position.set(-6, 10, 8);
-  moon.castShadow = !isMobile;
-  moon.shadow.mapSize.set(2048, 2048);
-  moon.shadow.camera.left = -10;
-  moon.shadow.camera.right = 10;
-  moon.shadow.camera.top = 10;
-  moon.shadow.camera.bottom = -10;
-  moon.shadow.camera.near = 1;
-  moon.shadow.camera.far = 30;
-  moon.shadow.bias = -0.0005;
-  moon.shadow.normalBias = 0.02;
-  // Ombres adoucies (PCFShadowMap + rayon de flou)
-  moon.shadow.radius = 4;
-  lights.add(moon);
+  const hemi = new THREE.HemisphereLight(0xbfd4ff, 0x10141c, HEMI_INTENSITY);
+
+  // Lumière principale (lune / fin de jour) qui porte les ombres
+  const key = new THREE.DirectionalLight(0xdbe7ff, KEY_INTENSITY);
+  key.position.set(-8, 14, 12);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 50 });
+  key.shadow.bias = -0.0005;
+  key.shadow.normalBias = 0.02;
+  key.shadow.radius = 4;
 
   // Contre-jour bleuté pour détacher les volumes du fond
-  const rim = new THREE.DirectionalLight(0x60a5fa, 0.6);
-  rim.position.set(8, 4, -8);
-  lights.add(rim);
+  const rim = new THREE.DirectionalLight(0x60a5fa, RIM_INTENSITY);
+  rim.position.set(10, 6, -10);
 
-  return lights;
+  // Éclairage studio de la caméra : toujours allumé, cône serré pour ne pas éclairer le décor
+  const studio = new THREE.SpotLight(0xffffff, STUDIO_INTENSITY, 3, Math.PI / 9, 0.6, 2);
+  studio.position.copy(anchors.device).add(new THREE.Vector3(-0.8, 0.9, 1.2));
+  studio.target.position.copy(anchors.device);
+
+  // Lumière d'appoint côté vue éclatée, pour éviter le contre-jour
+  const fill = new THREE.SpotLight(0xdbe7ff, STUDIO_INTENSITY * 0.6, 3, Math.PI / 8, 0.7, 2);
+  fill.position.copy(anchors.device).add(new THREE.Vector3(-0.7, 0.5, -1.1));
+  fill.target.position.copy(anchors.device);
+
+  // Illuminateur infrarouge : part de l'objectif vers l'entrée
+  const ir = new THREE.SpotLight(0xffffff, 0, 18, Math.PI / 6, 0.5, 1.2);
+  ir.position.copy(anchors.lens);
+  ir.target.position.copy(CAMERA_AIM.clone().lerp(AGENT_POS, 0.3));
+
+  const entrance = new THREE.PointLight(0xffd9a0, 0, 9, 1.6);
+  entrance.position.set(AGENT_POS.x, 2.9, AGENT_POS.z - 1.2);
+
+  group.add(hemi, key, rim, studio, studio.target, fill, fill.target, ir, ir.target, entrance);
+
+  const background = HERO_COLOR.clone();
+  const fog = new THREE.Fog(HERO_COLOR.getHex(), 14, 45);
+  const sky = new THREE.Color();
+
+  return {
+    group,
+    background,
+    fog,
+    setLighting(night, worldReveal) {
+      const level = worldReveal * (1 - night * (1 - NIGHT_FLOOR));
+      hemi.intensity = HEMI_INTENSITY * level;
+      key.intensity = KEY_INTENSITY * level;
+      rim.intensity = RIM_INTENSITY * Math.max(level, 0.25);
+      entrance.intensity = ENTRANCE_INTENSITY * worldReveal;
+      // Sol masqué pendant la démo produit
+      ground.visible = worldReveal > 0;
+      sky.copy(DUSK_COLOR).lerp(NIGHT_COLOR, night);
+      background.copy(HERO_COLOR).lerp(sky, worldReveal);
+      fog.color.copy(background);
+    },
+    setIrIlluminator(on) {
+      ir.intensity = on ? IR_INTENSITY : 0;
+    },
+    dispose() {
+      groundGeometry.dispose();
+      groundMaterial.dispose();
+      key.shadow.dispose();
+      studio.shadow.dispose();
+      fill.shadow.dispose();
+      ir.shadow.dispose();
+    },
+  };
 }

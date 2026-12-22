@@ -47,11 +47,4 @@ export const SERVICES: readonly Service[] = [
     href: '/expertises#formation',
     image: { src: '/img-secu-formation.png', alt: 'Session de formation aux métiers de la sécurité' },
   },
-  {
-    id: 'numerique',
-    name: 'Solutions numériques',
-    body: 'Cybersécurité, plateformes de pilotage et analyse vidéo pour vos dispositifs de sécurité.',
-    href: '/expertises#numerique',
-    image: { src: '/solution-num.jpg', alt: 'Poste de supervision numérique' },
-  },
 ];

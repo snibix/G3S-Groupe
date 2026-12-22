@@ -6,7 +6,7 @@ import { CONTAINER } from '@/components/shared/styles';
 // Mosaïque des secteurs : chaque photo renvoie vers la fiche correspondante
 export function SectorsStrip() {
   return (
-    <section aria-labelledby="sectors-title" className="bg-navy py-20 text-white md:py-28">
+    <section id="secteurs" aria-labelledby="sectors-title" className="scroll-mt-20 bg-navy py-20 text-white md:py-28">
       <div className={CONTAINER}>
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <h2 id="sectors-title" className="max-w-[18ch] font-display text-4xl font-bold uppercase leading-[0.95] md:text-5xl">

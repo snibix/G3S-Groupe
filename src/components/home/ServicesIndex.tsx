@@ -12,7 +12,7 @@ export function ServicesIndex() {
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
             <h2 id="services-title" className="font-display text-4xl font-bold uppercase leading-[0.95] text-navy md:text-5xl">
-              Cinq métiers, un seul interlocuteur
+              Quatre métiers, un seul interlocuteur
             </h2>
             <p className="mt-6 max-w-[30rem] font-sans text-lg leading-relaxed text-muted">
               Agents, matériel et formation sont gérés par la même équipe : un seul contrat, un seul responsable à appeler.

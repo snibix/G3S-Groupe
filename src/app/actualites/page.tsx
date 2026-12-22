@@ -3,7 +3,6 @@ import { getNewsDigest } from '@/lib/news/get-news';
 import { NewsHero } from '@/components/actualites/NewsHero';
 import { AlertsBanner } from '@/components/actualites/AlertsBanner';
 import { NewsFeed } from '@/components/actualites/NewsFeed';
-import { DigitalPoleNote } from '@/components/actualites/DigitalPoleNote';
 import { ClosingCTA } from '@/components/shared/ClosingCTA';
 
 // Page régénérée au plus une fois par heure (même durée que NEWS_REVALIDATE_SECONDS)
@@ -23,7 +22,6 @@ export default async function ActualitesPage() {
       <NewsHero updatedAtLabel={digest.updatedAtLabel} />
       <AlertsBanner alerts={digest.alerts} />
       <NewsFeed days={digest.days} counts={digest.counts} failedSources={digest.failedSources} total={digest.total} />
-      <DigitalPoleNote />
       <ClosingCTA
         title="Faites le point sur votre sécurité"
         body="Sites, personnes ou systèmes d'information : nous auditons gratuitement votre dispositif et vous proposons des mesures adaptées."

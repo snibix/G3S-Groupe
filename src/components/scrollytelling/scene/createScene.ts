@@ -1,130 +1,167 @@
+// Contrôleur de la scène 3D : reçoit les modèles au fil du chargement et applique
+// l'état de la chorégraphie pour une progression donnée
 import * as THREE from 'three';
-import { createMaterials } from './materials';
-import { BACKGROUND_COLOR, buildEnvironment, buildLights } from './environment';
-import { BUILDING, buildBuilding } from './building';
-import { buildAjaxCamera } from './ajaxCamera';
-import { createFigureFactory } from './figures';
-import { buildVehicle } from './vehicle';
-import { buildAcademyRoom } from './academyRoom';
-import { smoothstep } from '../progress';
+import { CALLOUTS, type CalloutId } from '../chapters.ts';
+import type { LoadedModel, ModelFile } from '../models/modelStages.ts';
+import { escortReveal, isIrView, nightAmount, worldReveal } from '../timeline.ts';
+import { createEnvironment } from './environment.ts';
+import { attachCharacter, type CharacterPlacement } from './characters.ts';
+import {
+  AGENT_POS,
+  APR_POS,
+  CAMERA_AIM,
+  CLASSROOM_FLOOR_Y,
+  CLIENT_POS,
+  PROF_POS,
+  computeAnchors,
+  type SceneAnchors,
+} from './layout.ts';
+import { createFader, createOpacityControl, disposeObject, enableShadows } from './modelUtils.ts';
+import { attachSecurityCamera } from './securityCamera.ts';
+import { attachVehicle } from './vehicle.ts';
 
-export interface SceneAnchors {
-  ajaxLens: THREE.Vector3;
-  entrance: THREE.Vector3;
-  vipGroup: THREE.Vector3;
-  academyBoard: THREE.Vector3;
-}
+export type { SceneAnchors } from './layout.ts';
 
-export interface BuiltScene {
+export interface SceneController {
   scene: THREE.Scene;
   anchors: SceneAnchors;
-  animate(time: number, progress: number): void;
+  // Point de vue de la caméra de surveillance (vue infrarouge)
+  irCamera: THREE.PerspectiveCamera;
+  overlayTargets: { callouts: Record<CalloutId, THREE.Object3D>; detection: THREE.Object3D };
+  // Renvoie l'objet ajouté à la scène et une promesse résolue quand ses matériaux sont dans leur
+  // état final (fin du fondu d'apparition) ; null si le contrôleur est déjà libéré.
+  // fade: false quand personne ne voit la scène (section hors écran) : pas de fondu
+  attach(
+    file: ModelFile,
+    model: LoadedModel,
+    options?: { fade?: boolean }
+  ): { root: THREE.Object3D; settled: Promise<void> } | null;
+  update(time: number, progress: number): void;
   dispose(): void;
 }
 
-// Fenêtres de progression des événements de la scène
-const CAR_ARRIVAL: [number, number] = [0.45, 0.62];
-const GLASS_FADE: [number, number] = [0.78, 0.88];
-const ROOM_LIGHT: [number, number] = [0.72, 0.85];
+type CharacterFile = 'agent-securite' | 'client-costume' | 'agent-protection-rapprochee' | 'prof' | 'eleves';
 
-const VIP_POSITION = new THREE.Vector3(5.4, 0, 4.6);
-const CAR_PARKED_X = 4.4;
-const CAR_START_OFFSET = 7;
-const FACADE_GLASS_OPACITY = 0.3;
-const ROOM_LIGHT_INTENSITY = 6;
+// Placement des personnages (orientations réglées à l'œil)
+const CHARACTERS: Record<CharacterFile, CharacterPlacement> = {
+  'agent-securite': { position: AGENT_POS, rotationY: 0, floorY: 0 },
+  'client-costume': { position: CLIENT_POS, rotationY: 0.6, floorY: 0 },
+  'agent-protection-rapprochee': { position: APR_POS, rotationY: 0.95, floorY: 0 },
+  prof: { position: PROF_POS, rotationY: 0, floorY: CLASSROOM_FLOOR_Y },
+  // Les élèves sont déjà disposés dans le fichier : seule la hauteur est recalée
+  eleves: { position: new THREE.Vector3(0, 0, 0), rotationY: 0, floorY: CLASSROOM_FLOOR_Y },
+};
 
-export function createScene({ isMobile }: { isMobile: boolean }): BuiltScene {
+// Arrivent avec la berline (chapitre 03)
+const ESCORT_FILES: readonly ModelFile[] = ['client-costume', 'agent-protection-rapprochee'];
+
+// Mise à jour d'un modèle attaché : temps réel (animations en boucle) et progression du scroll
+type ModelUpdater = (delta: number, progress: number) => void;
+
+export function createSceneController(): SceneController {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(BACKGROUND_COLOR);
-  scene.fog = new THREE.Fog(BACKGROUND_COLOR, 8, 28);
+  const env = createEnvironment();
+  scene.add(env.group);
+  scene.background = env.background;
+  scene.fog = env.fog;
 
-  const mats = createMaterials();
-  const makeFigure = createFigureFactory(mats);
+  const anchors = computeAnchors();
 
-  scene.add(buildLights(isMobile), buildEnvironment(mats));
+  const irCamera = new THREE.PerspectiveCamera(55, 16 / 9, 0.05, 60);
+  irCamera.position.copy(anchors.lens);
+  irCamera.lookAt(CAMERA_AIM);
 
-  const building = buildBuilding(mats);
-  scene.add(building.group);
+  // Cibles des surcouches HTML, rattachées à leur pièce quand la caméra arrive
+  const callouts = Object.fromEntries(
+    CALLOUTS.map(({ id }) => {
+      const target = new THREE.Object3D();
+      target.position.copy(anchors.device);
+      scene.add(target);
+      return [id, target];
+    })
+  ) as Record<CalloutId, THREE.Object3D>;
+  const detection = new THREE.Object3D();
+  detection.position.copy(AGENT_POS).add(new THREE.Vector3(0, 1.0, 0));
+  scene.add(detection);
 
-  const ajax = buildAjaxCamera(mats);
-  scene.add(ajax.group);
+  const fader = createFader();
+  const updaters: ModelUpdater[] = [];
+  const roots: THREE.Object3D[] = [];
+  let lastTime = 0;
+  let lastProgress = 0;
+  let disposed = false;
 
-  // Chapitre 02 : agent posté devant l'entrée, lumière de l'auvent
-  const guard = makeFigure('guard');
-  guard.position.set(0.95, 0.06, BUILDING.frontZ + 0.55);
-  scene.add(guard);
-  const canopyLight = new THREE.PointLight(0xffe2b0, 5, 5, 2);
-  canopyLight.position.set(0, 1.85, BUILDING.frontZ + 0.7);
-  scene.add(canopyLight);
-
-  // Chapitre 03 : client VIP entouré de trois agents de protection + berline
-  const vip = makeFigure('vip');
-  vip.position.copy(VIP_POSITION);
-  scene.add(vip);
-  const cpoOffsets: [number, number][] = [
-    [-0.65, 0.5],
-    [0.7, 0.35],
-    [0.05, 1.0],
-  ];
-  for (const [dx, dz] of cpoOffsets) {
-    const cpo = makeFigure('cpo');
-    cpo.position.set(VIP_POSITION.x + dx, 0, VIP_POSITION.z + dz);
-    scene.add(cpo);
-  }
-  const car = buildVehicle(mats);
-  car.position.set(CAR_PARKED_X + CAR_START_OFFSET, 0, 3.5);
-  scene.add(car);
-
-  // Chapitre 04 : salle de cours à l'étage
-  const room = buildAcademyRoom(mats, makeFigure);
-  scene.add(room.group);
-
-  // Ombres portées uniquement sur desktop
-  if (!isMobile) {
-    scene.traverse((obj) => {
-      if (obj instanceof THREE.Mesh && obj.material instanceof THREE.MeshStandardMaterial && !obj.material.transparent) {
-        obj.castShadow = true;
-        obj.receiveShadow = true;
+  const attachModel = (file: ModelFile, model: LoadedModel): THREE.Object3D => {
+    switch (file) {
+      case 'security-camera': {
+        const camera = attachSecurityCamera(model, callouts);
+        updaters.push((_, p) => camera.update(p));
+        return camera.group;
       }
-    });
-  }
-
-  scene.updateMatrixWorld(true);
-  const anchors: SceneAnchors = {
-    ajaxLens: ajax.lens.getWorldPosition(new THREE.Vector3()),
-    entrance: new THREE.Vector3(0.4, 1.0, BUILDING.frontZ + 0.3),
-    vipGroup: VIP_POSITION.clone().add(new THREE.Vector3(-0.3, 0.9, 0)),
-    academyBoard: room.board.getWorldPosition(new THREE.Vector3()),
-  };
-
-  const animate = (time: number, progress: number) => {
-    ajax.animate(time);
-
-    const arrival = smoothstep(CAR_ARRIVAL[0], CAR_ARRIVAL[1], progress);
-    car.position.x = CAR_PARKED_X + CAR_START_OFFSET * (1 - arrival);
-
-    const glass = 1 - smoothstep(GLASS_FADE[0], GLASS_FADE[1], progress);
-    mats.facadeGlass.opacity = FACADE_GLASS_OPACITY * glass;
-    building.facadeGlass.visible = glass > 0.01;
-
-    room.light.intensity = ROOM_LIGHT_INTENSITY * smoothstep(ROOM_LIGHT[0], ROOM_LIGHT[1], progress);
-  };
-
-  // Libère toutes les géométries et matériaux de la scène
-  const dispose = () => {
-    const geometries = new Set<THREE.BufferGeometry>();
-    const materials = new Set<THREE.Material>();
-    scene.traverse((obj) => {
-      if (obj instanceof THREE.Mesh) {
-        geometries.add(obj.geometry);
-        const list: THREE.Material[] = Array.isArray(obj.material) ? obj.material : [obj.material];
-        list.forEach((m) => materials.add(m));
+      case 'batiment':
+        // Le bâtiment reste fermé : la caméra entre dans la salle de cours par la vitrine
+        return model.scene;
+      case 'voiture-noire': {
+        const car = attachVehicle(model);
+        updaters.push((_, p) => car.update(p));
+        return car.group;
       }
-      if (obj instanceof THREE.DirectionalLight || obj instanceof THREE.PointLight) obj.shadow.dispose();
-    });
-    geometries.forEach((g) => g.dispose());
-    materials.forEach((m) => m.dispose());
+      default: {
+        const character = attachCharacter(model, CHARACTERS[file]);
+        updaters.push((delta) => character.update(delta));
+        if (ESCORT_FILES.includes(file)) {
+          const setOpacity = createOpacityControl(character.group);
+          updaters.push((_, p) => setOpacity(escortReveal(p)));
+        }
+        return character.group;
+      }
+    }
   };
 
-  return { scene, anchors, animate, dispose };
+  return {
+    scene,
+    anchors,
+    irCamera,
+    overlayTargets: { callouts, detection },
+    attach(file, model, options) {
+      if (disposed) {
+        disposeObject(model.scene);
+        return null;
+      }
+      const root = attachModel(file, model);
+      // Pendant la démo produit, le décor est masqué : la caméra est seule à l'écran
+      if (file !== 'security-camera') {
+        updaters.push((_, p) => {
+          if (worldReveal(p) === 0) root.visible = false;
+          else if (!ESCORT_FILES.includes(file)) root.visible = true;
+        });
+      }
+      enableShadows(root);
+      scene.add(root);
+      roots.push(root);
+      // État immédiatement cohérent avec la progression courante
+      for (const update of updaters) update(0, lastProgress);
+      // Fondu seulement pour un modèle déjà à l'écran : un modèle masqué garde ses matériaux
+      // dans leur état final, celui que la préchauffe des shaders doit voir
+      const fade = root.visible && options?.fade !== false;
+      const settled = fade ? fader.add(root, lastTime) : Promise.resolve();
+      return { root, settled };
+    },
+    update(time, progress) {
+      const delta = Math.min(Math.max(time - lastTime, 0), 0.1);
+      lastTime = time;
+      lastProgress = progress;
+      env.setLighting(nightAmount(progress), worldReveal(progress));
+      env.setIrIlluminator(isIrView(progress));
+      for (const update of updaters) update(delta, progress);
+      fader.update(time);
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      roots.forEach(disposeObject);
+      env.dispose();
+      scene.clear();
+    },
+  };
 }

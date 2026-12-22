@@ -11,27 +11,34 @@ export const smoothstep = (edge0: number, edge1: number, x: number): number => {
   return t * t * (3 - 2 * t);
 };
 
-// Position locale (0 → 1) de la progression dans le segment du chapitre
-const localProgress = (progress: number, index: number, count: number): number =>
-  progress * count - index;
+// Plage de progression [début, fin] occupée par un chapitre
+export type Range = readonly [number, number];
 
-export function chapterOpacity(progress: number, index: number, count: number): number {
-  const local = localProgress(clamp01(progress), index, count);
+// Position locale (0 → 1, non bornée) de la progression dans une plage
+const localProgress = (progress: number, [start, end]: Range): number => (progress - start) / (end - start);
+
+export function chapterOpacity(progress: number, range: Range, isFirst: boolean, isLast: boolean): number {
+  const local = localProgress(clamp01(progress), range);
   // Le premier chapitre est déjà visible au départ, le dernier reste visible à la fin
-  const fadeIn = index === 0 ? 1 : smoothstep(0, FADE_RATIO, local);
-  const fadeOut = index === count - 1 ? 1 : 1 - smoothstep(1 - FADE_RATIO, 1, local);
+  const fadeIn = isFirst ? (local >= 0 ? 1 : 0) : smoothstep(0, FADE_RATIO, local);
+  const fadeOut = isLast ? (local <= 1 ? 1 : 0) : 1 - smoothstep(1 - FADE_RATIO, 1, local);
   return Math.min(fadeIn, fadeOut);
 }
 
-// Translation verticale en px : +40 en entrée de segment, -40 en sortie
+// Translation verticale en px : +40 en entrée de plage, -40 en sortie
 // (le premier chapitre part de 0, le dernier s'arrête à 0)
-export function chapterOffsetY(progress: number, index: number, count: number): number {
-  const local = clamp01(localProgress(clamp01(progress), index, count));
-  const start = index === 0 ? 0 : 40;
-  const end = index === count - 1 ? 0 : -40;
+export function chapterOffsetY(progress: number, range: Range, isFirst: boolean, isLast: boolean): number {
+  const local = clamp01(localProgress(clamp01(progress), range));
+  const start = isFirst ? 0 : 40;
+  const end = isLast ? 0 : -40;
   return start + (end - start) * local;
 }
 
-export function activeChapterIndex(progress: number, count: number): number {
-  return Math.min(count - 1, Math.max(0, Math.floor(clamp01(progress) * count)));
+export function activeChapterIndex(progress: number, ranges: readonly Range[]): number {
+  const p = clamp01(progress);
+  const index = ranges.findIndex(([, end], i) => p < end || i === ranges.length - 1);
+  return Math.max(0, index);
 }
+
+// Remplissage (0 → 1) d'un segment du rail de progression
+export const rangeFill = (progress: number, range: Range): number => clamp01(localProgress(progress, range));

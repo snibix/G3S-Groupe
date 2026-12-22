@@ -1,34 +1,31 @@
-import * as THREE from 'three';
-import type { SceneMaterials } from './materials';
+// Berline : arrivée pilotée par le scroll, roues synchronisées sur la distance parcourue
+import type * as THREE from 'three';
+import type { LoadedModel } from '../models/modelStages.ts';
+import { carArrival } from '../timeline.ts';
+import { CAR_PARKED, CAR_ROTATION_Y, CAR_START_X } from './layout.ts';
+import { createClipScrubber } from './modelUtils.ts';
 
-// Berline de maquette ; l'avant est orienté vers -x (sens d'arrivée)
-export function buildVehicle(mats: SceneMaterials): THREE.Group {
-  const car = new THREE.Group();
+const WHEEL_DIAMETER = 0.69;
+// L'animation « Rouler » correspond à un tour de roue
+const ROLL_CLIP = 'Rouler';
 
-  const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.42, 0.95), mats.graphite);
-  body.position.y = 0.36;
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.38, 0.88), mats.tinted);
-  cabin.position.set(0.1, 0.76, 0);
-  car.add(body, cabin);
+export function carTransform(progress: number): { x: number; wheelTurns: number } {
+  const remaining = (CAR_START_X - CAR_PARKED.x) * (1 - carArrival(progress));
+  const travelled = CAR_START_X - CAR_PARKED.x - remaining;
+  return { x: CAR_PARKED.x + remaining, wheelTurns: travelled / (Math.PI * WHEEL_DIAMETER) };
+}
 
-  const wheelGeo = new THREE.CylinderGeometry(0.19, 0.19, 0.12, 20);
-  wheelGeo.rotateX(Math.PI / 2);
-  for (const x of [-0.7, 0.7]) {
-    for (const z of [-0.45, 0.45]) {
-      const wheel = new THREE.Mesh(wheelGeo, mats.suit);
-      wheel.position.set(x, 0.19, z);
-      car.add(wheel);
-    }
-  }
-
-  const lampGeo = new THREE.BoxGeometry(0.03, 0.07, 0.2);
-  for (const z of [-0.3, 0.3]) {
-    const head = new THREE.Mesh(lampGeo, mats.ceilingLight);
-    head.position.set(-1.1, 0.42, z);
-    const tail = new THREE.Mesh(lampGeo, mats.tailLight);
-    tail.position.set(1.1, 0.42, z);
-    car.add(head, tail);
-  }
-
-  return car;
+export function attachVehicle(model: LoadedModel): { group: THREE.Group; update(progress: number): void } {
+  const group = model.scene;
+  group.rotation.y = CAR_ROTATION_Y;
+  const clip = model.animations.find((c) => c.name === ROLL_CLIP);
+  const scrub = clip ? createClipScrubber(group, clip) : null;
+  return {
+    group,
+    update(progress) {
+      const { x, wheelTurns } = carTransform(progress);
+      group.position.set(x, CAR_PARKED.y, CAR_PARKED.z);
+      if (clip && scrub) scrub((wheelTurns % 1) * clip.duration);
+    },
+  };
 }

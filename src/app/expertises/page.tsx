@@ -1,10 +1,8 @@
-import Link from 'next/link';
 import Image from 'next/image';
 import ContactCTA from '@/components/ContactCTA';
 import { Section } from '@/components/Section';
 import { Card } from '@/components/Card';
 import { FadeIn, StaggerContainer, StaggerItem } from '@/components/Animations';
-import SecurityScrollytelling from '@/components/scrollytelling/SecurityScrollytelling';
 
 export default function ExpertisesPage() {
   return (
@@ -21,13 +19,13 @@ export default function ExpertisesPage() {
           </FadeIn>
           <FadeIn direction="up" delay={0.2}>
             <h1 className="mx-auto max-w-4xl font-display text-4xl md:text-5xl lg:text-6xl font-bold uppercase text-white mb-6">
-              5 pôles d&apos;excellence au service de votre sécurité
+              4 pôles d&apos;excellence au service de votre sécurité
             </h1>
           </FadeIn>
           <FadeIn direction="up" delay={0.3}>
             <p className="mx-auto max-w-3xl font-sans text-lg text-mist/80 mb-10 leading-relaxed">
               G3S couvre l&apos;ensemble de la chaîne de valeur de la sécurité : électronique, humaine,
-              rapprochée, formation et solutions numériques. Chaque pôle est piloté par des experts dédiés.
+              rapprochée et formation. Chaque pôle est piloté par des experts dédiés.
             </p>
           </FadeIn>
 
@@ -49,19 +47,10 @@ export default function ExpertisesPage() {
                 <span className="h-2 w-2 rounded-full bg-muted"></span>
                 Formation
               </a>
-              <a href="#numerique" className="inline-flex items-center gap-2 rounded-full border border-line/20 bg-white/5 px-4 py-2 font-sans text-sm font-medium text-white transition-colors hover:bg-brand/20 hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-sky">
-                <span className="h-2 w-2 rounded-full bg-line"></span>
-                Solutions Numériques
-              </a>
             </div>
           </FadeIn>
         </div>
       </section>
-
-      {/* ══════════════════════════════════════════
-          3D SCROLLYTELLING — L'Architecture de Défense
-      ══════════════════════════════════════════ */}
-      <SecurityScrollytelling />
 
       {/* ══════════════════════════════════════════
           01 — Sécurité Électronique
@@ -91,10 +80,10 @@ export default function ExpertisesPage() {
               </div>
               <div className="flex flex-row items-center gap-4 shrink-0 pb-1">
                 <div className="flex flex-col items-center gap-1">
-                  <img src="/logo/security-sans-fond.png" alt="G3S Security" className="h-10 sm:h-16 w-auto max-w-[110px] sm:max-w-[180px] object-contain mix-blend-multiply" />
+                  <Image src="/logo/security-sans-fond.png" alt="G3S Security" width={173} height={64} className="h-10 sm:h-16 w-auto max-w-[110px] sm:max-w-[180px] object-contain mix-blend-multiply" />
                 </div>
                 <div className="flex flex-col items-center gap-1">
-                  <img src="/5sur5.jpeg" alt="5 sur 5 Sécurité" className="h-10 sm:h-16 w-auto max-w-[110px] sm:max-w-[180px] object-contain mix-blend-multiply" />
+                  <Image src="/5sur5.jpeg" alt="5 sur 5 Sécurité" width={64} height={64} className="h-10 sm:h-16 w-auto max-w-[110px] sm:max-w-[180px] object-contain mix-blend-multiply" />
                   <span className="font-sans font-bold text-navy text-[10px] sm:text-sm text-center">5 sur 5 Sécurité</span>
                 </div>
 
@@ -164,7 +153,7 @@ export default function ExpertisesPage() {
                 <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold uppercase text-navy leading-tight">Sécurité Privée</h2>
               </div>
               <div className="flex flex-col items-center gap-1 shrink-0 pb-1">
-                <img src="/logo/protection.png" alt="G3S Sécurité" className="h-10 sm:h-16 w-auto max-w-[110px] sm:max-w-[180px] object-contain mix-blend-multiply" />
+                <Image src="/logo/protection.png" alt="G3S Sécurité" width={173} height={64} className="h-10 sm:h-16 w-auto max-w-[110px] sm:max-w-[180px] object-contain mix-blend-multiply" />
               </div>
             </div>
             <p className="font-sans text-lg text-muted mb-4">
@@ -260,7 +249,7 @@ export default function ExpertisesPage() {
                 <span className="hidden sm:inline-block self-center rounded bg-mist px-2.5 py-1 text-xs font-bold uppercase text-muted border border-line">Prochainement</span>
               </div>
               <div className="flex flex-col items-center gap-1 shrink-0 pb-1">
-                <img src="/logo/close-protection.png" alt="G3S Close Protection" className="h-10 sm:h-16 w-auto max-w-[110px] sm:max-w-[180px] object-contain mix-blend-multiply" />
+                <Image src="/logo/close-protection.png" alt="G3S Close Protection" width={173} height={64} className="h-10 sm:h-16 w-auto max-w-[110px] sm:max-w-[180px] object-contain mix-blend-multiply" />
               </div>
               <div className="w-full sm:hidden">
                 <span className="inline-block rounded bg-mist px-2 py-0.5 text-[10px] font-bold uppercase text-muted border border-line">Prochainement</span>
@@ -317,7 +306,7 @@ export default function ExpertisesPage() {
                 <span className="hidden sm:inline-block self-center rounded bg-white px-2.5 py-1 text-xs font-bold uppercase text-muted border border-line">Prochainement</span>
               </div>
               <div className="flex flex-col items-center gap-1 shrink-0 pb-1">
-                <img src="/logo/academy-sans-fond.png" alt="G3S Formation" className="h-10 sm:h-16 w-auto max-w-[110px] sm:max-w-[180px] object-contain mix-blend-multiply" />
+                <Image src="/logo/academy-sans-fond.png" alt="G3S Formation" width={173} height={64} className="h-10 sm:h-16 w-auto max-w-[110px] sm:max-w-[180px] object-contain mix-blend-multiply" />
               </div>
               <div className="w-full sm:hidden">
                 <span className="inline-block rounded bg-white px-2 py-0.5 text-[10px] font-bold uppercase text-muted border border-line">Prochainement</span>
@@ -369,88 +358,6 @@ export default function ExpertisesPage() {
                 className="object-cover transition-transform hover:scale-105 duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-navy/60 to-transparent"></div>
-            </div>
-          </FadeIn>
-        </div>
-      </Section>
-
-      {/* ══════════════════════════════════════════
-          05 — Solutions Numériques
-      ══════════════════════════════════════════ */}
-      <Section id="numerique" variant="default">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Visual card */}
-          <FadeIn direction="right" delay={0.2} className="lg:col-span-5 relative">
-            <div className="relative aspect-square w-full max-w-md mx-auto rounded-2xl overflow-hidden shadow-xl border-4 border-white">
-              <Image
-                src="/solution-num.jpg"
-                alt="Solutions Numériques"
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover transition-transform hover:scale-105 duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-navy/60 to-transparent"></div>
-            </div>
-          </FadeIn>
-
-          {/* Content */}
-          <FadeIn direction="left" delay={0.3} className="lg:col-span-7 flex flex-col gap-6">
-            <div className="flex flex-row items-center justify-between gap-2 sm:gap-4 border-b-2 border-line pb-4">
-              <div className="flex items-center gap-2 sm:gap-4">
-                <span className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 font-display text-base sm:text-xl font-bold text-brand">05</span>
-                <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold uppercase text-navy leading-tight">Solutions Numériques</h2>
-              </div>
-              <div className="flex flex-col items-center gap-1 shrink-0 pb-1">
-                <img src="/logo/jdw.jpg" alt="JD Web Studio" className="h-10 sm:h-16 w-auto max-w-[110px] sm:max-w-[180px] object-contain mix-blend-multiply" />
-                <span className="font-sans font-bold text-navy text-[10px] sm:text-sm text-center">JD Web Studio</span>
-              </div>
-            </div>
-            <p className="font-sans text-lg text-muted mb-4">
-              Protection de vos systèmes d&apos;information et développement de plateformes web sécurisées pour piloter vos dispositifs.
-            </p>
-
-            <div className="flex flex-col gap-6">
-              <div className="flex gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mist text-brand">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="font-display text-xl font-bold uppercase text-navy mb-1">Cybersécurité</h3>
-                  <p className="font-sans text-sm text-muted leading-relaxed">
-                    Audit de vulnérabilité, pare-feu, monitoring réseau et plan de réponse aux incidents pour protéger vos données sensibles.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mist text-brand">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="font-display text-xl font-bold uppercase text-navy mb-1">Développement web</h3>
-                  <p className="font-sans text-sm text-muted leading-relaxed">
-                    Conception de plateformes web, interfaces de pilotage et tableaux de bord pour la gestion centralisée de vos dispositifs de sécurité.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mist text-brand">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="font-display text-xl font-bold uppercase text-navy mb-1">Intégration IoT &amp; IA</h3>
-                  <p className="font-sans text-sm text-muted leading-relaxed">
-                    Capteurs connectés, analyse vidéo par intelligence artificielle et automatisation des processus de surveillance pour une sécurité prédictive.
-                  </p>
-                </div>
-              </div>
             </div>
           </FadeIn>
         </div>

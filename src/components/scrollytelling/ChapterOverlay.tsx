@@ -2,6 +2,19 @@ import { ChevronRight } from 'lucide-react';
 import { CHAPTERS, type Chapter } from './chapters';
 import { activeChapterIndex, chapterOffsetY, chapterOpacity, smoothstep } from './progress';
 
+const RANGES = CHAPTERS.map((c) => c.range);
+
+// Points forts : réservés aux lecteurs d'écran (à l'écran, ils sont montrés par les étiquettes 3D)
+function FeatureList({ features }: { features: readonly string[] }) {
+  return (
+    <ul className="sr-only">
+      {features.map((feature) => (
+        <li key={feature}>{feature}</li>
+      ))}
+    </ul>
+  );
+}
+
 function ChapterText({ chapter }: { chapter: Chapter }) {
   return (
     <>
@@ -19,6 +32,7 @@ function ChapterText({ chapter }: { chapter: Chapter }) {
         {chapter.headline}
       </h3>
       <p className="mt-4 max-w-md font-sans text-base text-mist/80 md:text-lg">{chapter.body}</p>
+      {chapter.features && <FeatureList features={chapter.features} />}
       <a
         href={chapter.href}
         className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
@@ -32,8 +46,8 @@ function ChapterText({ chapter }: { chapter: Chapter }) {
 
 // Mode animé : chapitres superposés, opacité et position liées au scroll
 export function ChapterOverlay({ progress }: { progress: number }) {
-  const count = CHAPTERS.length;
-  const active = activeChapterIndex(progress, count);
+  const last = CHAPTERS.length - 1;
+  const active = activeChapterIndex(progress, RANGES);
   const hintOpacity = 1 - smoothstep(0, 0.04, progress);
 
   return (
@@ -44,7 +58,7 @@ export function ChapterOverlay({ progress }: { progress: number }) {
       />
       <div className="relative grid px-6 pb-16 sm:px-10 md:px-16 md:pb-20">
         {CHAPTERS.map((chapter, index) => {
-          const opacity = chapterOpacity(progress, index, count);
+          const opacity = chapterOpacity(progress, chapter.range, index === 0, index === last);
           const isActive = index === active;
           return (
             <article
@@ -55,7 +69,7 @@ export function ChapterOverlay({ progress }: { progress: number }) {
               }`}
               style={{
                 opacity,
-                transform: `translate3d(0, ${chapterOffsetY(progress, index, count)}px, 0)`,
+                transform: `translate3d(0, ${chapterOffsetY(progress, chapter.range, index === 0, index === last)}px, 0)`,
                 visibility: opacity < 0.01 ? 'hidden' : 'visible',
               }}
             >
@@ -71,19 +85,6 @@ export function ChapterOverlay({ progress }: { progress: number }) {
       >
         Scrollez pour explorer
       </p>
-    </div>
-  );
-}
-
-// Mode statique (mouvements réduits ou WebGL indisponible) : chapitres empilés
-export function StaticChapters() {
-  return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-20 px-6 py-24 sm:px-10">
-      {CHAPTERS.map((chapter) => (
-        <article key={chapter.id}>
-          <ChapterText chapter={chapter} />
-        </article>
-      ))}
     </div>
   );
 }

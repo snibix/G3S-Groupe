@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { HomeHero } from '@/components/home/HomeHero';
 import { ServicesIndex } from '@/components/home/ServicesIndex';
+import SecurityScrollytelling from '@/components/scrollytelling/SecurityScrollytelling';
 import { SectorsStrip } from '@/components/home/SectorsStrip';
 import { ProcessSteps } from '@/components/secteurs/ProcessSteps';
 import { ClosingCTA } from '@/components/shared/ClosingCTA';
@@ -15,7 +16,8 @@ export default function Home() {
   return (
     <main>
       <HomeHero />
-      <ServicesIndex />
+      {/* Métiers : visite 3D sur ordinateur, liste illustrée sur mobile (et en cas d'échec de la 3D) */}
+      <SecurityScrollytelling fallback={<ServicesIndex />} skipTo="#secteurs" />
       <SectorsStrip />
       <ProcessSteps />
       <ClosingCTA

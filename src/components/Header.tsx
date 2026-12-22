@@ -27,9 +27,14 @@ export default function Header() {
           onClick={() => setMenuOpen(false)}
         >
           <div className="relative h-10 md:h-12 shrink-0">
-            <img
+            {/* Logo servi redimensionné ; chargé en priorité, il est visible dès l'arrivée */}
+            <Image
               src="/logo/g3s-groupe.jpg"
               alt="G3S Groupe Logo"
+              width={130}
+              height={48}
+              loading="eager"
+              fetchPriority="high"
               className="h-full w-auto object-contain rounded-md shadow-sm"
             />
           </div>
